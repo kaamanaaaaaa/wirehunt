@@ -1,0 +1,43 @@
+{
+  "_comment": [
+    "Drop this into Claude Desktop's claude_desktop_config.json (Settings > Developer >",
+    "Edit Config), or adapt it for any other MCP client. Two entries are shown: a",
+    "read-only setup you can use immediately, and a writable one for when you are",
+    "sitting next to the hardware. Keep only the one you want.",
+    "",
+    "Paths: replace /home/you/datasheets with wherever your specifications live.",
+    "On Windows use double backslashes, e.g. C:\\\\Users\\\\you\\\\datasheets."
+  ],
+
+  "mcpServers": {
+    "wirehunt": {
+      "_comment": "Read-only. Captures and decodes; cannot send anything to a device.",
+      "command": "wirehunt-mcp",
+      "env": {
+        "WIREHUNT_SPEC_DIR": "/home/you/datasheets",
+        "WIREHUNT_BUFFER_SIZE": "20000"
+      }
+    },
+
+    "wirehunt-writable": {
+      "_comment": [
+        "Writable. Only enable this when you can see the device.",
+        "WIREHUNT_WRITE_ALLOW is a comma-separated list of regexes matched against the",
+        "uppercase hex payload; the ones below permit only the WH-T100 read-status and",
+        "soft-reset commands. WIREHUNT_WRITE_DENY overrides it and refuses the factory",
+        "reset (payload 0xA5) even if a human approves it."
+      ],
+      "command": "wirehunt-mcp",
+      "env": {
+        "WIREHUNT_SPEC_DIR": "/home/you/datasheets",
+        "WIREHUNT_ALLOW_WRITE": "1",
+        "WIREHUNT_APPROVAL_MODE": "auto",
+        "WIREHUNT_MAX_WRITE_BYTES": "32",
+        "WIREHUNT_WRITE_RATE_LIMIT": "10",
+        "WIREHUNT_APPROVAL_TTL": "180",
+        "WIREHUNT_WRITE_ALLOW": "^0230.*03$,^0240.*03$",
+        "WIREHUNT_WRITE_DENY": "^024001A5"
+      }
+    }
+  }
+}
